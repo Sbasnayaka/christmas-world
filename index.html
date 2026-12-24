@@ -4,11 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>Christmas Math World</title>
+  <title>Christmas World</title>
+  <link rel="icon" type="image/png" href="./fv-icon.png">
+  <link rel="apple-touch-icon" href="./fv-icon.png">
+
   <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
 </head>
 <body style="margin:0;overflow:hidden;background:#020510;color:#d8ecff;font-family:system-ui,sans-serif">
-  <div id="boot-msg" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px">Loading Python Christmas World...</div>
+  <div id="boot-msg" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px">...</div>
   <script type="py" src="./main.py"></script>
+  <audio id="bg-music" src="./gr0za-christmas-christmas-music-639246.mp3" loop preload="auto"></audio>
+<button id="music-btn" type="button" aria-pressed="false">🔇 Music Off</button>
+<script>
+  const bgMusic = document.getElementById('bg-music');
+  const musicBtn = document.getElementById('music-btn');
+  bgMusic.volume = 0.35; // gentle background volume (0.0 to 1.0)
+  let userMuted = false;
+
+  function updateMusicUI() {
+    const playing = !bgMusic.paused;
+    musicBtn.textContent = playing ? '🔊 Music On' : '🔇 Music Off';
+    musicBtn.setAttribute('aria-pressed', String(playing));
+  }
+
+  function startMusic() {
+    if (userMuted || !bgMusic.paused) return;
+    bgMusic.play().then(() => {
+      updateMusicUI();
+      document.removeEventListener('pointerdown', startMusicOnGesture);
+    }).catch(() => {});
+  }
+
+  function startMusicOnGesture(e) {
+    if (musicBtn.contains(e.target)) return;
+    startMusic();
+  }
+
+  musicBtn.addEventListener('click', () => {
+    if (bgMusic.paused) {
+      userMuted = false;
+      bgMusic.play().then(() => {
+        updateMusicUI();
+        document.removeEventListener('pointerdown', startMusicOnGesture);
+      }).catch(() => {});
+    } else {
+      userMuted = true;
+      bgMusic.pause();
+      updateMusicUI();
+    }
+  });
+
+  startMusic();
+  document.addEventListener('pointerdown', startMusicOnGesture);
+</script>
+<style>
+#music-btn {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 9999;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+</style>
 </body>
 </html>
